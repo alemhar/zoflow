@@ -1,0 +1,92 @@
+# ZoFlow configuration
+# https://github.com/your-org/zoflow (placeholder)
+
+project:
+  name: ""              # human-readable project name
+  id_prefix: ""         # short prefix for local item IDs (e.g. ZOF, MYAPP)
+
+# External tracker integration (Jira / Linear / ClickUp). Disabled by default.
+# When enabled, item IDs use the tracker's IDs (e.g. LIN-123) instead of local sequential.
+tracker:
+  external:
+    enabled: false
+    provider: none      # jira | linear | clickup | none
+    project_key: ""
+    sync_events:        # which lifecycle events push to the remote tracker
+      - spec_created
+      - status_changed
+      - completed
+
+# Git automation. ask_before_commit defaults to true so nothing is committed silently.
+git:
+  branch_per_spec: true
+  branch_pattern: "flow/{id}-{slug}"
+  auto_commit: false
+  ask_before_commit: true
+  open_pr: false
+  pr_target: main
+
+# Context-health assessment.
+# Pure self-assessment + the next spec's token_estimate. No hooks or counters.
+# The model self-checks: "How many files have I read? Does this conversation feel saturated?
+# How big is the next task per its spec's token_estimate?"
+context:
+  self_assessment_cue_files: 25   # rough threshold the self-check references
+  warn_on_pre_flight: true        # assessment runs at the start of /flow-start
+  warn_on_wrap_up: true           # post-flight assessment after item is marked done
+
+scoring:
+  effort_scale: tshirt  # XS / S / M / L / XL
+  token_estimate: true
+
+import:
+  mode: interactive     # always show diff, ask per item
+
+# Sprint cadence: biweekly (time-boxed) or continuous (kanban-style, one current.md).
+sprint:
+  cadence: biweekly     # biweekly | continuous
+  rollover: manual      # manual via /flow-rollover
+
+# Lifecycle states. 'blocked' is an orthogonal flag, not a state.
+lifecycle:
+  states:
+    - draft
+    - ready
+    - in-progress
+    - in-review
+    - testing
+    - done
+  blocked_flag: true    # items can carry blocked: true with a reason
+
+# Review uses a sub-agent (fresh, isolated context) for independent verdict.
+review:
+  mode: subagent
+  subagent_type: Explore           # Explore is read-only and fast — fits review
+
+# Wrap-up sequence runs automatically when the implementation phase of a /flow-start spec
+# is complete. Driven by CLAUDE.md instructions (no separate /flow-finish command).
+wrap_up:
+  announce_before: true            # say "Starting wrap-up" before spawning sub-agent
+  human_signoff_required: true     # ask before committing and marking done
+
+# UI testing uses the Playwright skill, headed mode with high slow-mo for visual confirmation.
+testing:
+  ui:
+    runner: playwright
+    headed: true
+    slow_mo_ms: 1000
+  backend:
+    command: ""         # e.g. "npm test" or "pytest" — leave empty to skip auto-run
+
+# Definition of Done is per-spec (generated at /flow-spec time).
+dod:
+  source: per_spec
+
+# Forward-compat. Solo today; assignee field exists but is not enforced.
+multi_dev:
+  enabled: false
+  default_assignee: ""
+
+# Hard dependencies. /flow-start refuses to begin items whose depends_on aren't done.
+dependencies:
+  enforcement: hard

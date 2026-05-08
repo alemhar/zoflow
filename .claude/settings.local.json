@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($a = Get-FileHash \"d:\\\\FuselabsAI\\\\Projects\\\\ZoFlow\\\\CLAUDE.md\" -Algorithm SHA256; $b = Get-FileHash \"d:\\\\FuselabsAI\\\\Projects\\\\ZoFlow\\\\.claude\\\\skills\\\\flow-init\\\\templates\\\\CLAUDE.md\" -Algorithm SHA256; if \\($a.Hash -eq $b.Hash\\) { \"IN SYNC: $\\($a.Hash.Substring\\(0,12\\)\\)\" } else { \"DRIFT DETECTED\"; \"  project:  $\\($a.Hash.Substring\\(0,12\\)\\)\"; \"  template: $\\($b.Hash.Substring\\(0,12\\)\\)\" })"
+    ]
+  }
+}
